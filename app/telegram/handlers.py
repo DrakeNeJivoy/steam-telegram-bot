@@ -9,6 +9,8 @@ from app.utils.exceptions import BotException, UserNotFound, SteamRequestError, 
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.enums import ParseMode
 
+from app.orm.queryset_orm import QuerySetORM
+
 
 class TelegramHandlers:
 
@@ -208,8 +210,12 @@ class TelegramHandlers:
             await message.answer("У вас нет игры в диапозоне, либо диапозон неверно указан")
 
     async def test(self, message: Message):
-        test_data = await self.test_uc.execute()
+        test_data = await self.test_uc.execute(message.from_user.id)
 
-        text = '\n'.join('@' + data.username for data in test_data)
+        data = QuerySetORM(test_data).filter(name__contains='Rain').values("name", 'playtime_forever')
 
-        await message.answer(text)
+        print(data)
+
+        # text = '\n'.join('@' + data.username for data in test_data)
+
+        await message.answer("\n".join(game.get("name") for game in data))

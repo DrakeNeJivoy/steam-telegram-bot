@@ -34,7 +34,7 @@ def build_app(steam_api, cache: RedisCache):
     reg_users_uc = RegUsersUseCase(user_repo, steam_api)
 
 
-    test_uc = TestUseCase(user_repo)
+    test_uc = TestUseCase(user_repo, cache, steam_api)
 
     handlers = TelegramHandlers(
         start_uc=start_uc,
